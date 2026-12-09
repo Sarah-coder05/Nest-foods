@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Nest Foods design tokens (see CLAUDE.md "Design" and docs/design/). */
+@theme inline {
+  /* Brand */
+  --color-palm: #b23a16;
+  --color-palm-hover: #8a2a0f;
+  --color-leaf: #1f4d2b;
+  --color-leaf-card: #2a5f38;
+  --color-leaf-line: #6e937a;
+  --color-leaf-text: #d9e6dc;
+  --color-gold: #f4c77a;
+  --color-flame: #f4a62a;
+  --color-whatsapp: #1f7a3e;
+
+  /* Neutrals */
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-line: #ede7e1;
+  --color-line-strong: #d6cfc7;
+  --color-tint: #fdf3ea;
+  --color-photo: #f6dcc6;
+  --color-admin-bg: #f7f5f2;
+  --color-footer-text: #e7e5e4;
+  --color-footer-muted: #a8a29e;
+
+  /* Status */
+  --color-warn: #b42318;
+  --color-warn-bg: #fdede8;
+
+  /* Fonts (loaded with next/font in the root layout) */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+
+  /* Corners: 10–12px buttons, 16–24px cards */
+  --radius-btn: 12px;
+  --radius-btn-sm: 10px;
+  --radius-card: 18px;
+  --radius-panel: 24px;
+  --radius-banner: 28px;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+a {
+  -webkit-tap-highlight-color: transparent;
+}
