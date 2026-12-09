@@ -21,6 +21,8 @@ export interface Package {
   minimumOrder: number;
   /** Sorted by `minQuantity`, lowest first. The first tier starts at `minimumOrder`. */
   tierPrices: TierPrice[];
+  /** True when there is enough product stock to fill the minimum order. */
+  inStock: boolean;
   active: boolean;
   sortOrder: number;
 }

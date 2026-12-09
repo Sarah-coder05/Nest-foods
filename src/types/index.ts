@@ -6,3 +6,5 @@ export type * from "./delivery";
 export type * from "./discount";
 export type * from "./order";
 export type * from "./site";
+export type * from "./staff";
+export type * from "./quote";

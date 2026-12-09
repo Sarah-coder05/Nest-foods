@@ -78,15 +78,62 @@ export function WhatsAppIcon(props: IconProps) {
   );
 }
 
-/** The Nest Foods mark: a palm-oil drop in a red circle. */
-export function LogoMark({ size = 36 }: { size?: number }) {
+export function PlusIcon(props: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true">
-      <circle cx="18" cy="18" r="18" className="fill-palm" />
-      <path
-        d="M18 8c-4 6-7 9.5-7 13a7 7 0 0 0 14 0c0-3.5-3-7-7-13z"
-        className="fill-flame"
-      />
-    </svg>
+    <LineIcon {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </LineIcon>
+  );
+}
+
+export function MinusIcon(props: IconProps) {
+  return (
+    <LineIcon {...props}>
+      <path d="M5 12h14" />
+    </LineIcon>
+  );
+}
+
+export function CloseIcon(props: IconProps) {
+  return (
+    <LineIcon {...props}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </LineIcon>
+  );
+}
+
+/** Warning circle, from the Shop design's minimum-order message. */
+export function AlertIcon(props: IconProps) {
+  return (
+    <LineIcon strokeWidth={2} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v6M12 16.5v.5" />
+    </LineIcon>
+  );
+}
+
+/** Warning triangle, from the admin low-stock banner. */
+export function WarningIcon(props: IconProps) {
+  return (
+    <LineIcon {...props}>
+      <path d="M12 3l10 18H2z" />
+      <path d="M12 10v5M12 18v.5" />
+    </LineIcon>
+  );
+}
+
+export function ChevronLeftIcon(props: IconProps) {
+  return (
+    <LineIcon strokeWidth={2} {...props}>
+      <path d="M15 5l-7 7 7 7" />
+    </LineIcon>
+  );
+}
+
+export function CheckIcon(props: IconProps) {
+  return (
+    <LineIcon strokeWidth={2} {...props}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </LineIcon>
   );
 }

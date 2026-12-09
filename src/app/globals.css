@@ -3,14 +3,17 @@
 /* Nest Foods design tokens (see CLAUDE.md "Design" and docs/design/). */
 @theme inline {
   /* Brand */
+  --color-logo: #007f36; /* wordmark green, from docs/brand/logo.png */
+  --color-logo-leaf: #62e628;
   --color-palm: #b23a16;
   --color-palm-hover: #8a2a0f;
   --color-leaf: #1f4d2b;
   --color-leaf-card: #2a5f38;
   --color-leaf-line: #6e937a;
   --color-leaf-text: #d9e6dc;
+  --color-leaf-pill: #e6f0e8;
+  --color-leaf-soft: #f2f7f3;
   --color-gold: #f4c77a;
-  --color-flame: #f4a62a;
   --color-whatsapp: #1f7a3e;
 
   /* Neutrals */
@@ -20,6 +23,7 @@
   --color-line-strong: #d6cfc7;
   --color-tint: #fdf3ea;
   --color-photo: #f6dcc6;
+  --color-disabled: #f0ece8;
   --color-admin-bg: #f7f5f2;
   --color-footer-text: #e7e5e4;
   --color-footer-muted: #a8a29e;

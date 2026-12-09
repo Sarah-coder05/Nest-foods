@@ -1,6 +1,7 @@
 import type { ContainerType, Product } from "@/types";
 import { PhotoSlot } from "@/components/ui/PhotoSlot";
 import { formatNaira } from "@/lib/money";
+import { AddToCartButton } from "./AddToCartButton";
 
 const containerLabel: Record<ContainerType, string> = {
   bottle: "Bottle",
@@ -33,23 +34,7 @@ export function ProductCard({ product }: { product: Product }) {
         {formatNaira(product.retailPriceKobo)}
       </p>
 
-      {/* Add to cart is wired up with the cart feature. */}
-      {product.inStock ? (
-        <button
-          type="button"
-          className="mt-auto min-h-11 cursor-pointer rounded-[10px] bg-palm px-3 py-3 text-[15px] font-semibold text-white hover:bg-palm-hover"
-        >
-          Add to cart
-        </button>
-      ) : (
-        <button
-          type="button"
-          disabled
-          className="mt-auto min-h-11 rounded-[10px] bg-warn-bg px-3 py-3 text-[15px] font-semibold text-warn"
-        >
-          Out of stock
-        </button>
-      )}
+      <AddToCartButton kind="product" id={product.id} inStock={product.inStock} />
     </article>
   );
 }

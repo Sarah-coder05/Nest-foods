@@ -1,10 +1,13 @@
 import type { Package } from "@/types";
 
+/** Stock status is worked out from product stock, so it is not stored here. */
+type SamplePackage = Omit<Package, "inStock">;
+
 /**
  * SAMPLE DATA ONLY. Tier prices are made up for development.
  * Replaced by the Supabase `packages` table later.
  */
-export const samplePackages: Package[] = [
+export const samplePackages: SamplePackage[] = [
   {
     id: "pkg_jerrycan_bulk",
     slug: "jerrycan-bulk",
@@ -32,7 +35,6 @@ export const samplePackages: Package[] = [
     minimumOrder: 1,
     tierPrices: [
       { minQuantity: 1, priceKobo: 38_400_00 },
-      { minQuantity: 5, priceKobo: 36_600_00 },
     ],
     active: true,
     sortOrder: 2,
@@ -48,7 +50,6 @@ export const samplePackages: Package[] = [
     minimumOrder: 1,
     tierPrices: [
       { minQuantity: 1, priceKobo: 75_600_00 },
-      { minQuantity: 5, priceKobo: 72_000_00 },
     ],
     active: true,
     sortOrder: 3,
@@ -64,7 +65,6 @@ export const samplePackages: Package[] = [
     minimumOrder: 1,
     tierPrices: [
       { minQuantity: 1, priceKobo: 111_600_00 },
-      { minQuantity: 5, priceKobo: 106_800_00 },
     ],
     active: true,
     sortOrder: 4,

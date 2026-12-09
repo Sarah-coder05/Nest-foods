@@ -13,9 +13,6 @@ export function GiftPacks() {
           className="aspect-[4/3] w-full rounded-[24px] md:flex-1"
         />
         <div className="flex flex-col gap-4 md:flex-1 md:gap-[18px]">
-          <span className="text-sm font-semibold tracking-[0.06em] text-palm uppercase">
-            Souvenir and gift packs
-          </span>
           <h2 className="font-display text-[30px] leading-[1.08] font-extrabold md:text-[40px]">
             A gift your guests will actually use
           </h2>

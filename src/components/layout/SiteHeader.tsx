@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CartIcon, LogoMark } from "@/components/ui/icons";
-import { mainNav } from "./nav";
+import { CartLink } from "@/components/cart/CartLink";
+import { Logo } from "./Logo";
+import { NavLinks } from "./NavLinks";
 
 /**
  * Phone: logo and cart on the first row, the nav as a swipeable row below it.
@@ -14,10 +15,7 @@ export function SiteHeader({ businessName }: { businessName: string }) {
           href="/"
           className="flex min-h-11 items-center gap-2.5 text-ink no-underline"
         >
-          <LogoMark size={36} />
-          <span className="font-display text-[22px] font-extrabold">
-            {businessName}
-          </span>
+          <Logo businessName={businessName} />
         </Link>
 
         <div className="ml-auto flex items-center gap-1 md:order-last md:ml-0 md:gap-3">
@@ -27,31 +25,14 @@ export function SiteHeader({ businessName }: { businessName: string }) {
           >
             Sign in
           </Link>
-          <Link
-            href="/cart"
-            aria-label="Cart, 0 items"
-            className="flex size-11 items-center justify-center rounded-full bg-tint text-ink hover:text-palm"
-          >
-            <CartIcon size={22} />
-          </Link>
+          <CartLink />
         </div>
 
         <nav
           aria-label="Main"
           className="-mx-4 mt-1 w-[calc(100%+2rem)] overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:mt-0 md:w-auto md:flex-1 md:overflow-visible md:px-0"
         >
-          <ul className="flex gap-6 whitespace-nowrap text-[15px] font-medium">
-            {mainNav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="block py-3 text-ink hover:text-palm md:py-2.5"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <NavLinks />
         </nav>
       </div>
     </header>

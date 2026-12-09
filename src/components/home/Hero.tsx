@@ -6,9 +6,6 @@ export function Hero() {
     <section className="bg-tint">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-10 md:flex-row md:items-center md:gap-12 md:px-6 md:py-16">
         <div className="flex flex-1 flex-col gap-5 md:gap-6">
-          <span className="self-start rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-leaf">
-            Repackaged fresh in Abuja
-          </span>
           <h1 className="font-display text-[40px] leading-[1.02] font-extrabold tracking-[-0.02em] sm:text-5xl lg:text-[60px]">
             100% pure palm oil, affordable prices
           </h1>
