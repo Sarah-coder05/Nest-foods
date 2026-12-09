@@ -15,7 +15,12 @@ export default async function AdminPanelLayout({ children }: LayoutProps<"/admin
       <aside className="bg-ink text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-[220px] lg:flex-none lg:flex-col lg:gap-6 lg:px-3.5 lg:py-6">
         <div className="flex items-center justify-between px-4 pt-3 lg:px-2.5 lg:pt-0">
           <Link href="/admin" className="flex min-h-11 items-center">
-            <Logo businessName={site.businessName} tone="dark" />
+            <span className="lg:hidden">
+              <Logo businessName={site.businessName} variant="mark" />
+            </span>
+            <span className="hidden lg:block">
+              <Logo businessName={site.businessName} tone="dark" />
+            </span>
           </Link>
           <span className="text-[13px] text-footer-muted lg:hidden">
             Signed in as <b className="text-white">Owner</b>
