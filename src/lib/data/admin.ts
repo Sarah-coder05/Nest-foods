@@ -5,7 +5,6 @@ import type {
   Kobo,
   OrderChannel,
   QuoteRequest,
-  StaffUser,
 } from "@/types";
 import { priceCart, type Catalog } from "@/lib/pricing/cart";
 import { channelLabel, itemSummary, paymentLabel } from "@/lib/orders";
@@ -13,7 +12,6 @@ import { getProducts } from "./products";
 import { getPackages } from "./packages";
 import { sampleProducts } from "./sample/products";
 import {
-  sampleCurrentStaffId,
   sampleOrders,
   sampleQuoteRequests,
   sampleSalesSummary,
@@ -56,10 +54,6 @@ export async function getStockLevels(): Promise<StockLevel[]> {
       status:
         p.stockQuantity <= 0 ? "out" : p.stockQuantity < p.minStockLevel ? "low" : "ok",
     }));
-}
-
-export async function getCurrentStaff(): Promise<StaffUser> {
-  return sampleStaff.find((s) => s.id === sampleCurrentStaffId) ?? sampleStaff[0];
 }
 
 /** Products and packages with public prices, used to price sales. */

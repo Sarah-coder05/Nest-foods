@@ -1,0 +1,100 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { getSignedInStaff, staffHome } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { toWhatsAppNumber } from "@/lib/whatsapp";
+
+export interface FormState {
+  error: string | null;
+}
+
+// One message for every failure, so the form never reveals which phone
+// numbers or emails have a login.
+const WRONG_DETAILS = "That phone number or email and password don't match. Check them and try again.";
+
+/** Turn what the person typed into the email their login uses. */
+async function loginEmailFor(identifier: string): Promise<string | null> {
+  const trimmed = identifier.trim();
+  if (trimmed.includes("@")) return trimmed.toLowerCase();
+
+  const phone = toWhatsAppNumber(trimmed);
+  if (!phone) return null;
+  // Staff rows are private, so look the phone up with the server key.
+  const { data } = await createAdminClient()
+    .from("staff")
+    .select("login_email")
+    .eq("phone", phone)
+    .eq("active", true)
+    .maybeSingle();
+  return data?.login_email ?? null;
+}
+
+export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
+  const identifier = String(formData.get("identifier") ?? "");
+  const password = String(formData.get("password") ?? "");
+  if (!identifier.trim() || !password) {
+    return { error: "Enter your phone number or email, and your password." };
+  }
+
+  const email = await loginEmailFor(identifier);
+  if (!email) return { error: WRONG_DETAILS };
+
+  const supabase = await createClient();
+  const { data: auth, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error || !auth.user) {
+    if (error?.status === 429) {
+      return { error: "Too many tries. Wait a few minutes, then try again." };
+    }
+    return { error: WRONG_DETAILS };
+  }
+
+  // Same client, now signed in: RLS lets the user read only their own row.
+  const { data: staff } = await supabase
+    .from("staff")
+    .select("role, active, must_change_password")
+    .eq("id", auth.user.id)
+    .maybeSingle();
+  if (!staff || !staff.active) {
+    // A valid login that is not (or no longer) an active staff member.
+    await supabase.auth.signOut();
+    return { error: "This login is switched off. Ask a super admin to turn it back on." };
+  }
+
+  redirect(staff.must_change_password ? "/admin/change-password" : staffHome(staff));
+}
+
+export async function changePassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  const staff = await getSignedInStaff();
+  if (!staff) redirect("/admin/sign-in");
+
+  if (password.length < 8) return { error: "Use at least 8 characters." };
+  if (password !== confirm) return { error: "The two passwords are different. Type them again." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (error.code === "same_password") {
+      return { error: "Choose a new password, not the temporary one." };
+    }
+    if (error.code === "weak_password") {
+      return { error: "That password is too easy to guess. Try a longer one." };
+    }
+    return { error: "Your password could not be changed. Try again." };
+  }
+
+  const { error: flagError } = await supabase.rpc("mark_password_changed");
+  if (flagError) return { error: "Your password was changed, but something went wrong. Sign in again." };
+
+  redirect(staffHome(staff));
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/admin/sign-in");
+}

@@ -1,7 +1,8 @@
 "use server";
 
 import type { PaymentMethod } from "@/types";
-import { getCatalog, getCurrentStaff, getStockLevels } from "@/lib/data/admin";
+import { requireStaff } from "@/lib/auth";
+import { getCatalog, getStockLevels } from "@/lib/data/admin";
 import { isValidQuantity, priceCart, type CartLine } from "@/lib/pricing/cart";
 
 const SHOP_PAYMENTS: PaymentMethod[] = ["cash", "pos_card", "bank_transfer"];
@@ -33,6 +34,9 @@ export type RecordSaleResult =
  * order and its stock movements in one transaction.
  */
 export async function recordShopSale(input: RecordSaleInput): Promise<RecordSaleResult> {
+  // Signed-in staff only. Sends anyone else to sign in.
+  const staff = await requireStaff();
+
   if (!SHOP_PAYMENTS.includes(input?.paymentMethod)) {
     return { ok: false, error: "Choose how the customer paid." };
   }
@@ -43,7 +47,7 @@ export async function recordShopSale(input: RecordSaleInput): Promise<RecordSale
     : [];
   if (lines.length === 0) return { ok: false, error: "Add at least one item." };
 
-  const [catalog, stock, staff] = await Promise.all([getCatalog(), getStockLevels(), getCurrentStaff()]);
+  const [catalog, stock] = await Promise.all([getCatalog(), getStockLevels()]);
 
   // Units of each product this sale takes out of stock (dozens count as 12).
   const used = new Map<string, number>();

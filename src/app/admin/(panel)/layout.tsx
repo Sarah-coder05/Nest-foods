@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { Logo } from "@/components/layout/Logo";
+import { requireStaff } from "@/lib/auth";
+import { signOut } from "@/lib/actions/auth";
 import { getSiteSettings } from "@/lib/data";
 
 /**
  * Admin screens with the menu. Phone: dark top bar with a swipeable menu.
  * Large screens: dark sidebar, as in the design.
+ * Only signed-in staff get past this layout; pages check the role as well.
  */
 export default async function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
   const site = await getSiteSettings();
@@ -22,21 +26,61 @@ export default async function AdminPanelLayout({ children }: LayoutProps<"/admin
               <Logo businessName={site.businessName} tone="dark" />
             </span>
           </Link>
-          <span className="text-[13px] text-footer-muted lg:hidden">
-            Signed in as <b className="text-white">Owner</b>
+          <span className="lg:hidden">
+            <Suspense fallback={null}>
+              <SignedInAs />
+            </Suspense>
           </span>
         </div>
         <nav
           aria-label="Admin"
-          className="overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:overflow-visible lg:p-0"
+          className="min-h-[60px] overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:overflow-visible lg:p-0"
         >
-          <AdminNav />
+          <Suspense fallback={null}>
+            <StaffNav />
+          </Suspense>
         </nav>
-        <p className="mx-2.5 hidden border-t border-white/12 pt-4 text-[13px] text-footer-muted lg:block">
-          Signed in as <b className="text-white">Owner</b>
-        </p>
+        <div className="mx-2.5 mt-auto hidden border-t border-white/12 pt-4 lg:block">
+          <Suspense fallback={null}>
+            <SignedInAs />
+          </Suspense>
+        </div>
       </aside>
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="min-w-0 flex-1">
+        <Suspense fallback={<p className="p-6 text-muted">Loading</p>}>
+          <StaffOnly>{children}</StaffOnly>
+        </Suspense>
+      </main>
     </div>
+  );
+}
+
+async function StaffOnly({ children }: { children: React.ReactNode }) {
+  await requireStaff();
+  return children;
+}
+
+async function StaffNav() {
+  const staff = await requireStaff();
+  return <AdminNav role={staff.role} />;
+}
+
+async function SignedInAs() {
+  const staff = await requireStaff();
+  return (
+    <form action={signOut} className="flex items-center gap-3 text-[13px] text-footer-muted">
+      <span>
+        <b className="text-white">{staff.name}</b>
+        <span className="hidden lg:block">
+          {staff.role === "super_admin" ? "Super admin" : "Sales staff"}
+        </span>
+      </span>
+      <button
+        type="submit"
+        className="min-h-11 cursor-pointer rounded-[10px] px-2 text-white underline hover:text-footer-text"
+      >
+        Sign out
+      </button>
+    </form>
   );
 }

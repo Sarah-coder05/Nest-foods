@@ -4,12 +4,9 @@ import type { CartLine } from "@/lib/pricing/cart";
 /** SAMPLE DATA ONLY. Replaced by Supabase tables later. */
 
 export const sampleStaff: StaffUser[] = [
-  { id: "staff_owner", name: "Owner", phone: "", role: "owner", active: true },
-  { id: "staff_blessing", name: "Blessing", phone: "", role: "sales", active: true },
+  { id: "staff_owner", name: "Owner", phone: "", role: "super_admin", active: true },
+  { id: "staff_blessing", name: "Blessing", phone: "", role: "admin", active: true },
 ];
-
-/** The staff member "signed in" until real logins exist. */
-export const sampleCurrentStaffId = "staff_blessing";
 
 export interface SampleOrder {
   number: string;

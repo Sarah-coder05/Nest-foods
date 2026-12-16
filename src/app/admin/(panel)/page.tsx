@@ -14,6 +14,7 @@ import {
   getStockLevels,
   getTodaysSales,
 } from "@/lib/data/admin";
+import { requireSuperAdmin } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "At a glance" };
 
@@ -25,6 +26,9 @@ const quickActions = [
 
 /** Owner dashboard ("At a glance" in the design). */
 export default async function AdminHomePage() {
+  // Profit and cost figures: owners only. Sales staff are sent to their own screen.
+  await requireSuperAdmin();
+
   const [stock, summary, toConfirm, quotes, sales] = await Promise.all([
     getStockLevels(),
     getSalesSummary(),

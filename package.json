@@ -10,9 +10,12 @@
     "lint": "eslint",
     "test": "node --test \"src/**/*.test.ts\"",
     "db:migrate": "node supabase/scripts/migrate.mjs",
-    "db:test": "node supabase/scripts/rls-test.mjs"
+    "db:test": "node supabase/scripts/rls-test.mjs",
+    "staff:create": "node supabase/scripts/create-staff.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
