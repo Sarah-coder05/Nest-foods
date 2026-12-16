@@ -99,7 +99,7 @@ export const sampleOrders: SampleOrder[] = [
     customerName: "Halima S.",
     customerPhone: "0803 000 0005",
     customerType: "retail",
-    lines: [{ kind: "package", id: "pkg_2l_dozen", quantity: 1 }],
+    lines: [{ kind: "package", id: "pkg_2l_dozen", quantity: 3 }],
     fulfilment: "delivery",
     deliveryArea: "Garki",
     paymentMethod: "paystack",

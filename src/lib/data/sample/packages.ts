@@ -4,26 +4,12 @@ import type { Package } from "@/types";
 type SamplePackage = Omit<Package, "inStock">;
 
 /**
- * SAMPLE DATA ONLY. Tier prices are made up for development.
+ * Wholesale deals (unbranded) from the Nest Foods price list (Dec 2026).
+ * The price list has one price per size, so each package has a single tier;
+ * the owners can add cheaper tiers for bigger orders later.
  * Replaced by the Supabase `packages` table later.
  */
 export const samplePackages: SamplePackage[] = [
-  {
-    id: "pkg_jerrycan_bulk",
-    slug: "jerrycan-bulk",
-    name: "Jerrycan bulk",
-    contents: "25L jerrycans",
-    productId: "prod_25l",
-    unitsPerPackage: 1,
-    unitName: { singular: "jerrycan", plural: "jerrycans" },
-    minimumOrder: 5,
-    tierPrices: [
-      { minQuantity: 5, priceKobo: 70_000_00 },
-      { minQuantity: 10, priceKobo: 67_500_00 },
-    ],
-    active: true,
-    sortOrder: 1,
-  },
   {
     id: "pkg_1l_dozen",
     slug: "1l-dozen",
@@ -32,12 +18,12 @@ export const samplePackages: SamplePackage[] = [
     productId: "prod_1l",
     unitsPerPackage: 12,
     unitName: { singular: "dozen", plural: "dozen" },
-    minimumOrder: 1,
+    minimumOrder: 3,
     tierPrices: [
-      { minQuantity: 1, priceKobo: 38_400_00 },
+      { minQuantity: 3, priceKobo: 31_800_00 },
     ],
     active: true,
-    sortOrder: 2,
+    sortOrder: 1,
   },
   {
     id: "pkg_2l_dozen",
@@ -47,12 +33,12 @@ export const samplePackages: SamplePackage[] = [
     productId: "prod_2l",
     unitsPerPackage: 12,
     unitName: { singular: "dozen", plural: "dozen" },
-    minimumOrder: 1,
+    minimumOrder: 3,
     tierPrices: [
-      { minQuantity: 1, priceKobo: 75_600_00 },
+      { minQuantity: 3, priceKobo: 63_000_00 },
     ],
     active: true,
-    sortOrder: 3,
+    sortOrder: 2,
   },
   {
     id: "pkg_3l_dozen",
@@ -62,11 +48,71 @@ export const samplePackages: SamplePackage[] = [
     productId: "prod_3l",
     unitsPerPackage: 12,
     unitName: { singular: "dozen", plural: "dozen" },
-    minimumOrder: 1,
+    minimumOrder: 2,
     tierPrices: [
-      { minQuantity: 1, priceKobo: 111_600_00 },
+      { minQuantity: 2, priceKobo: 92_400_00 },
+    ],
+    active: true,
+    sortOrder: 3,
+  },
+  {
+    id: "pkg_4l_dozen",
+    slug: "4l-dozen",
+    name: "4L dozen",
+    contents: "12 × 4L bottles",
+    productId: "prod_4l",
+    unitsPerPackage: 12,
+    unitName: { singular: "dozen", plural: "dozen" },
+    minimumOrder: 2,
+    tierPrices: [
+      { minQuantity: 2, priceKobo: 121_200_00 },
     ],
     active: true,
     sortOrder: 4,
+  },
+  {
+    id: "pkg_5l_dozen",
+    slug: "5l-dozen",
+    name: "5L dozen",
+    contents: "12 × 5L bottles or kegs",
+    productId: "prod_5l",
+    unitsPerPackage: 12,
+    unitName: { singular: "dozen", plural: "dozen" },
+    minimumOrder: 1,
+    tierPrices: [
+      { minQuantity: 1, priceKobo: 148_800_00 },
+    ],
+    active: true,
+    sortOrder: 5,
+  },
+  {
+    id: "pkg_jerrycan_bulk",
+    slug: "25l-with-keg",
+    name: "25L with our keg",
+    contents: "25L of oil in our keg",
+    productId: "prod_25l",
+    unitsPerPackage: 1,
+    unitName: { singular: "keg", plural: "kegs" },
+    minimumOrder: 5,
+    tierPrices: [
+      { minQuantity: 5, priceKobo: 52_500_00 },
+    ],
+    active: true,
+    sortOrder: 6,
+  },
+  {
+    id: "pkg_25l_refill",
+    slug: "25l-own-keg",
+    name: "25L into your own keg",
+    contents: "25L of oil, filled into your keg",
+    productId: "prod_25l_refill",
+    unitsPerPackage: 1,
+    unitName: { singular: "keg", plural: "kegs" },
+    minimumOrder: 5,
+    tierPrices: [
+      { minQuantity: 5, priceKobo: 47_500_00 },
+    ],
+    active: true,
+    sortOrder: 7,
   },
 ];

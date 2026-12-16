@@ -10,7 +10,7 @@ export function Hero() {
             100% pure palm oil, affordable prices
           </h1>
           <p className="max-w-[520px] text-base leading-[1.55] text-muted sm:text-lg">
-            From 1L bottles for the kitchen to 25L jerrycans for your business.
+            From 1L bottles for the kitchen to 25L kegs for your business.
             Order online, on WhatsApp, or pick up at our shop.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -31,8 +31,8 @@ export function Hero() {
 
         <PhotoSlot
           src={null}
-          alt="Nest Foods palm oil bottles and jerrycan"
-          placeholder="Product photo: bottles and jerrycan"
+          alt="Nest Foods palm oil bottles and kegs"
+          placeholder="Product photo: bottles and kegs"
           sizes="(min-width: 768px) 50vw, 100vw"
           preload
           className="aspect-[5/4] w-full rounded-[24px] md:flex-1"

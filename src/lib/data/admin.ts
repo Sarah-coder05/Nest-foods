@@ -39,7 +39,8 @@ export interface StockLevel {
 /** Stock for each size. Sales staff may see this; it has no cost prices. */
 export async function getStockLevels(): Promise<StockLevel[]> {
   return sampleProducts
-    .filter((p) => p.active)
+    // Refills into a customer's own keg come out of bulk stock, so they have no stock of their own.
+    .filter((p) => p.active && p.container !== "refill")
     // Bulk oil (25L jerrycans) first, then the repackaged sizes in display order.
     .sort((a, b) => {
       const bulk = (p: typeof a) => (p.container === "jerrycan" ? 0 : 1);

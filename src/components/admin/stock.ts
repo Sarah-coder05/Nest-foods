@@ -1,6 +1,6 @@
 import type { StockLevel } from "@/lib/data/admin";
 
-const plural = { bottle: "bottles", keg: "kegs", jerrycan: "jerrycans" } as const;
+const plural = { bottle: "bottles", keg: "kegs", jerrycan: "jerrycans", refill: "refills" } as const;
 
 /** For example "2L bottles" or "5L kegs". */
 export function stockName(s: StockLevel): string {

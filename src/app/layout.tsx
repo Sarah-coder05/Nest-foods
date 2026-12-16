@@ -19,11 +19,11 @@ export const metadata: Metadata = {
     template: "%s | Nest Foods",
   },
   description:
-    "Pure palm oil from 1L bottles to 25L jerrycans. Order online, on WhatsApp, or pick up at our shop in Abuja.",
+    "Pure palm oil from 1L bottles to 25L kegs. Order online, on WhatsApp, or pick up at our shop in Abuja.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#B23A16",
+  themeColor: "#1B6B2A",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -29,7 +29,9 @@ const payments: { id: PaymentMethod; label: string }[] = [
 ];
 
 function tileLabel(p: Catalog["products"][number]) {
-  return p.container === "keg" ? `${p.sizeLitres}L keg` : `${p.sizeLitres}L`;
+  if (p.container === "refill") return `${p.sizeLitres}L own keg`;
+  if (p.container === "keg" || p.container === "jerrycan") return `${p.sizeLitres}L keg`;
+  return `${p.sizeLitres}L`;
 }
 
 /** The phone screen sales staff use at the shop counter. */

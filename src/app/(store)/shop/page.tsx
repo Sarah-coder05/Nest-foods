@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import type { ContainerType } from "@/types";
 import { AddToCartButton } from "@/components/product/AddToCartButton";
 import { CartPanel } from "@/components/cart/CartPanel";
 import { ShopCard } from "@/components/shop/ShopCard";
 import { ShopFilters } from "@/components/shop/ShopFilters";
 import { getPackages, getProducts } from "@/lib/data";
+import { containerLabel } from "@/lib/containers";
 import { formatNaira } from "@/lib/money";
 import {
   describeTiers,
@@ -19,11 +19,6 @@ export const metadata: Metadata = {
     "Every size of pure palm oil, retail and wholesale. Bulk prices apply automatically.",
 };
 
-const containerLabel: Record<ContainerType, string> = {
-  bottle: "Bottle",
-  keg: "Keg",
-  jerrycan: "Jerrycan",
-};
 
 export default async function ShopPage() {
   const [products, packages] = await Promise.all([getProducts(), getPackages()]);

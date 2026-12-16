@@ -1,14 +1,10 @@
 import Link from "next/link";
-import type { ContainerType, Product } from "@/types";
+import type { Product } from "@/types";
 import { PhotoSlot } from "@/components/ui/PhotoSlot";
+import { containerLabel } from "@/lib/containers";
 import { formatNaira } from "@/lib/money";
 import { AddToCartButton } from "./AddToCartButton";
 
-const containerLabel: Record<ContainerType, string> = {
-  bottle: "Bottle",
-  keg: "Keg",
-  jerrycan: "Jerrycan",
-};
 
 export function ProductCard({ product }: { product: Product }) {
   const label = containerLabel[product.container];

@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ContainerType } from "@/types";
 import { AddToCartButton } from "@/components/product/AddToCartButton";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
 import { ProductIllustration } from "@/components/product/ProductIllustration";
 import { PhotoSlot } from "@/components/ui/PhotoSlot";
 import { ChevronLeftIcon, DropIcon, ShopIcon, TruckIcon } from "@/components/ui/icons";
 import { getPackages, getProductBySlug, getProducts } from "@/lib/data";
+import { containerLabel } from "@/lib/containers";
 import { formatNaira } from "@/lib/money";
 import { describeTiers, minimumLabel } from "@/lib/packages";
 
-const containerLabel: Record<ContainerType, string> = {
-  bottle: "Bottle",
-  keg: "Keg",
-  jerrycan: "Jerrycan",
-};
 
 const whyOurOil = [
   {

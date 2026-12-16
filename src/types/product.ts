@@ -1,6 +1,10 @@
 import type { Kobo } from "./money";
 
-export type ContainerType = "bottle" | "keg" | "jerrycan";
+/**
+ * "jerrycan" is a 25L keg of ours (also the bulk stock we buy in).
+ * "refill" is 25L filled into the customer's own keg: it uses bulk stock and no container.
+ */
+export type ContainerType = "bottle" | "keg" | "jerrycan" | "refill";
 
 /**
  * A product size as the storefront and sales staff see it.

@@ -7,7 +7,7 @@ export function ProductIllustration({ size = 64 }: { size?: number }) {
       viewBox="0 0 64 88"
       aria-hidden="true"
     >
-      <rect x="24" y="4" width="16" height="10" rx="2" fill="#1F4D2B" />
+      <rect x="24" y="4" width="16" height="10" rx="2" fill="#1B6B2A" />
       <path
         d="M20 14h24l6 14v52a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V28z"
         fill="#E0662B"
