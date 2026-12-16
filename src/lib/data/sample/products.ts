@@ -1,7 +1,7 @@
 import type { ProductAdmin } from "@/types";
 
 /**
- * 4L keg prices are ASSUMED to match the 4L bottle until the owners confirm.
+ * The 4L keg is the 4L bottle price plus ₦1,500 for the keg (owner's instruction, Dec 2026).
  * Retail and wholesale prices are the real ones from the Nest Food price list (Dec 2026).
  * Cost prices and stock numbers are PLACEHOLDERS until the owners enter real ones.
  * Replaced by the Supabase `products` table later.
@@ -84,9 +84,9 @@ export const sampleProducts: ProductAdmin[] = [
     sizeLitres: 4,
     container: "keg",
     photoUrl: null,
-    retailPriceKobo: 11_400_00,
-    wholesalePriceKobo: 10_100_00,
-    costPriceKobo: 8_600_00,
+    retailPriceKobo: 12_900_00,
+    wholesalePriceKobo: 11_600_00,
+    costPriceKobo: 9_850_00,
     stockQuantity: 13,
     minStockLevel: 12,
     inStock: true,

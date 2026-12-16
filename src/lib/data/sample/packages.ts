@@ -80,7 +80,7 @@ export const samplePackages: SamplePackage[] = [
     unitName: { singular: "dozen", plural: "dozen" },
     minimumOrder: 2,
     tierPrices: [
-      { minQuantity: 2, priceKobo: 121_200_00 },
+      { minQuantity: 2, priceKobo: 139_200_00 },
     ],
     active: true,
     sortOrder: 5,
