@@ -30,12 +30,12 @@ export function Hero() {
         </div>
 
         <PhotoSlot
-          src={null}
-          alt="Nest Foods palm oil bottles and kegs"
+          src="/home/lineup.jpg"
+          alt="Nest Food palm oil in every size: 1L, 2L, 3L, 4L and 5L bottles and a 5L keg"
           placeholder="Product photo: bottles and kegs"
           sizes="(min-width: 768px) 50vw, 100vw"
           preload
-          className="aspect-[5/4] w-full rounded-[24px] md:flex-1"
+          className="aspect-[1080/608] w-full rounded-[24px] md:flex-1"
         />
       </div>
     </section>

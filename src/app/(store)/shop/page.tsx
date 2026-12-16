@@ -43,7 +43,7 @@ export default async function ShopPage() {
     <ShopCard
       key={pkg.id}
       name={pkg.name}
-      photoUrl={null}
+      photoUrl={products.find((p) => p.id === pkg.productId)?.photoUrl ?? null}
       badge={minimumLabel(pkg)}
       detail={
         pkg.unitsPerPackage === 1

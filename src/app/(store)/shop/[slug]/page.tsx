@@ -72,7 +72,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
             sizes="(min-width: 768px) 520px, 100vw"
             tone="tint"
             preload
-            className={`aspect-square rounded-[24px] ${product.inStock ? "" : "opacity-55"}`}
+            className={`aspect-[4/5] rounded-[24px] ${product.inStock ? "" : "opacity-55"}`}
           />
         ) : (
           <div

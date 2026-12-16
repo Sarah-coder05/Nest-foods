@@ -33,7 +33,7 @@ export function ShopCard({
   return (
     <article className="flex gap-3 rounded-[18px] border border-line p-3 sm:flex-col sm:gap-2.5 sm:p-3.5">
       <div
-        className={`relative flex aspect-square w-24 shrink-0 self-start items-center justify-center overflow-hidden rounded-[12px] sm:aspect-[4/3] sm:w-full sm:self-auto ${
+        className={`relative flex aspect-[3/4] w-24 shrink-0 self-start items-center justify-center overflow-hidden rounded-[12px] sm:aspect-[4/5] sm:w-full sm:self-auto ${
           inStock ? "bg-tint" : "bg-disabled opacity-55"
         }`}
       >

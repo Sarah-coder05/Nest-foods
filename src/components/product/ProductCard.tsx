@@ -17,7 +17,7 @@ export function ProductCard({ product }: { product: Product }) {
         placeholder={`${product.sizeLitres}L ${label.toLowerCase()} photo`}
         sizes="(min-width: 1024px) 270px, (min-width: 640px) 45vw, 50vw"
         tone="tint"
-        className="aspect-square rounded-[12px]"
+        className="aspect-[4/5] rounded-[12px]"
       />
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
