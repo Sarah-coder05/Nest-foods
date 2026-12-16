@@ -3,7 +3,7 @@ import { TrackOrderForm } from "@/components/track/TrackOrderForm";
 
 export const metadata: Metadata = {
   title: "Track your order",
-  description: "See where your Nest Foods order is with your order number and phone number.",
+  description: "See where your Nest Food order is with your order number and phone number.",
 };
 
 export default function TrackOrderPage() {

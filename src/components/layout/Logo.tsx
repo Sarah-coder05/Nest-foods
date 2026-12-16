@@ -2,7 +2,7 @@ import Image from "next/image";
 import logoMark from "@/assets/brand/logo-mark.png";
 
 /**
- * The Nest Foods logo. Originals in docs/brand/:
+ * The Nest Food logo. Originals in docs/brand/:
  * - "full" (default): the leaf mark with the business name underneath (logo.png)
  * - "mark": the leaf mark on its own, for tight spaces (logo-mark.png)
  */

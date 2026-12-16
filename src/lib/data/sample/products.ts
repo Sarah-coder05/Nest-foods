@@ -1,7 +1,7 @@
 import type { ProductAdmin } from "@/types";
 
 /**
- * Retail and wholesale prices are the real ones from the Nest Foods price list (Dec 2026).
+ * Retail and wholesale prices are the real ones from the Nest Food price list (Dec 2026).
  * Cost prices and stock numbers are PLACEHOLDERS until the owners enter real ones.
  * Replaced by the Supabase `products` table later.
  *

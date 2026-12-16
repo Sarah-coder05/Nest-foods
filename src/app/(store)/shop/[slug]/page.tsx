@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
   if (!product) return { title: "Product not found" };
   return {
     title: product.name,
-    description: `${product.name} (${containerLabel[product.container].toLowerCase()}), ${formatNaira(product.retailPriceKobo)}. 100% pure palm oil from Nest Foods, Abuja.`,
+    description: `${product.name} (${containerLabel[product.container].toLowerCase()}), ${formatNaira(product.retailPriceKobo)}. 100% pure palm oil from Nest Food, Abuja.`,
   };
 }
 

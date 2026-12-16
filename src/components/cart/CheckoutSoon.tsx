@@ -25,7 +25,7 @@ export function CheckoutSoon({ whatsappNumber }: { whatsappNumber: string }) {
   }
 
   const message = [
-    "Hello Nest Foods, I would like to order:",
+    "Hello Nest Food, I would like to order:",
     ...cart.lines.map(
       (l) => `- ${l.quantity} × ${l.name}: ${formatNaira(l.lineTotalKobo)}`,
     ),

@@ -4,7 +4,7 @@ import type { Package } from "@/types";
 type SamplePackage = Omit<Package, "inStock">;
 
 /**
- * Wholesale deals (unbranded) from the Nest Foods price list (Dec 2026).
+ * Wholesale deals (unbranded) from the Nest Food price list (Dec 2026).
  * The price list has one price per size, so each package has a single tier;
  * the owners can add cheaper tiers for bigger orders later.
  * Replaced by the Supabase `packages` table later.

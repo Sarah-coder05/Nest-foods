@@ -124,12 +124,12 @@ export function SaleRecorder({
 
   if (result?.ok) {
     const receipt = [
-      "Nest Foods receipt",
+      "Nest Food receipt",
       `Order ${result.orderNumber}`,
       ...result.lines.map((l) => `${l.quantity} × ${l.name}: ${formatNaira(l.lineTotalKobo)}`),
       `Total: ${formatNaira(result.totalKobo)}`,
       `Paid by ${paymentLabel[result.paymentMethod]}`,
-      "Thank you for buying from Nest Foods!",
+      "Thank you for buying from Nest Food!",
     ].join("\n");
 
     return (

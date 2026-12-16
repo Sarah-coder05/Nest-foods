@@ -15,8 +15,8 @@ const bricolage = Bricolage_Grotesque({
 
 export const metadata: Metadata = {
   title: {
-    default: "Nest Foods: 100% pure palm oil in Abuja",
-    template: "%s | Nest Foods",
+    default: "Nest Food: 100% pure palm oil in Abuja",
+    template: "%s | Nest Food",
   },
   description:
     "Pure palm oil from 1L bottles to 25L kegs. Order online, on WhatsApp, or pick up at our shop in Abuja.",

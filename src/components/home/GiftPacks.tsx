@@ -7,7 +7,7 @@ export function GiftPacks() {
       <div className="mx-auto flex max-w-[1200px] flex-col gap-8 px-4 py-12 md:flex-row md:items-center md:gap-10 md:px-6 md:py-16">
         <PhotoSlot
           src={null}
-          alt="Nest Foods gift pack with a custom label"
+          alt="Nest Food gift pack with a custom label"
           placeholder="Gift pack photo with custom label"
           sizes="(min-width: 768px) 45vw, 100vw"
           className="aspect-[4/3] w-full rounded-[24px] md:flex-1"

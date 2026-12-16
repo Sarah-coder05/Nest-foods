@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Nest Foods design tokens. Colours follow the official price list (Dec 2026). */
+/* Nest Food design tokens. Colours follow the official price list (Dec 2026). */
 @theme inline {
   /* Brand */
   --color-logo: #007f36; /* wordmark green, from docs/brand/logo.png */

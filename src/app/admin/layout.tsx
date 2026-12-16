@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s | Nest Foods admin" },
+  title: { default: "Admin", template: "%s | Nest Food admin" },
   robots: { index: false, follow: false },
 };
 
