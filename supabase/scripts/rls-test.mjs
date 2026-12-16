@@ -62,9 +62,9 @@ await as(B, async()=>{
   check('deactivated B sees no orders', (await c.query('select count(*)::int n from public.orders')).rows[0].n===0);
 });
 await as(S, async()=>{
-  check('super admin sees all orders', (await c.query('select count(*)::int n from public.orders')).rows[0].n===3);
-  check('super admin sees cost prices', (await c.query('select count(*)::int n from public.product_costs')).rows[0].n===1);
-  check('super admin sees all staff', (await c.query('select count(*)::int n from public.staff')).rows[0].n===3);
+  check('super admin sees all orders', (await c.query('select count(*)::int n from public.orders where id = any($1)',[[oA,oB,oOnline]])).rows[0].n===3);
+  check('super admin sees cost prices', (await c.query('select count(*)::int n from public.product_costs where product_id=$1',[p1])).rows[0].n===1);
+  check('super admin sees all staff', (await c.query('select count(*)::int n from public.staff where id = any($1)',[[S,A,B]])).rows[0].n===3);
   const vo=await c.query(`update public.orders set voided_at=now(),voided_by=$2,void_reason='Customer returned it' where id=$1`,[oB,S]);
   check('super admin can void a sale', vo.rowCount===1);
   await expectError('even super admin cannot delete an order', `delete from public.orders where id=$1`,[oB]);
