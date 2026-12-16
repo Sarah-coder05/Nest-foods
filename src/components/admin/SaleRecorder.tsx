@@ -79,9 +79,14 @@ export function SaleRecorder({
     });
 
   const dozenPacks = catalog.packages.filter((p) => p.unitsPerPackage > 1);
-  const dozenSizes = dozenPacks.map(
-    (d) => `${catalog.products.find((p) => p.id === d.productId)?.sizeLitres ?? ""}L`,
-  );
+  // Unique sizes: 4L and 5L come as both bottles and kegs.
+  const dozenSizes = [
+    ...new Set(
+      dozenPacks.map(
+        (d) => `${catalog.products.find((p) => p.id === d.productId)?.sizeLitres ?? ""}L`,
+      ),
+    ),
+  ];
   const dozenNote =
     dozenSizes.length > 1
       ? `${dozenSizes.slice(0, -1).join(", ")} or ${dozenSizes.at(-1)}`

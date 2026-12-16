@@ -1,6 +1,7 @@
 import type { ProductAdmin } from "@/types";
 
 /**
+ * 4L keg prices are ASSUMED to match the 4L bottle until the owners confirm.
  * Retail and wholesale prices are the real ones from the Nest Food price list (Dec 2026).
  * Cost prices and stock numbers are PLACEHOLDERS until the owners enter real ones.
  * Replaced by the Supabase `products` table later.
@@ -77,11 +78,28 @@ export const sampleProducts: ProductAdmin[] = [
     sortOrder: 4,
   },
   {
+    id: "prod_4l_keg",
+    slug: "palm-oil-4l-keg",
+    name: "Pure palm oil, 4L keg",
+    sizeLitres: 4,
+    container: "keg",
+    photoUrl: null,
+    retailPriceKobo: 11_400_00,
+    wholesalePriceKobo: 10_100_00,
+    costPriceKobo: 8_600_00,
+    stockQuantity: 13,
+    minStockLevel: 12,
+    inStock: true,
+    featured: false,
+    active: true,
+    sortOrder: 5,
+  },
+  {
     id: "prod_5l",
     slug: "palm-oil-5l",
-    name: "Pure palm oil, 5L (bottle or keg)",
+    name: "Pure palm oil, 5L",
     sizeLitres: 5,
-    container: "keg",
+    container: "bottle",
     photoUrl: "/products/5l.jpg",
     retailPriceKobo: 14_000_00,
     wholesalePriceKobo: 12_400_00,
@@ -91,7 +109,24 @@ export const sampleProducts: ProductAdmin[] = [
     inStock: true,
     featured: false,
     active: true,
-    sortOrder: 5,
+    sortOrder: 6,
+  },
+  {
+    id: "prod_5l_keg",
+    slug: "palm-oil-5l-keg",
+    name: "Pure palm oil, 5L keg",
+    sizeLitres: 5,
+    container: "keg",
+    photoUrl: null,
+    retailPriceKobo: 14_000_00,
+    wholesalePriceKobo: 12_400_00,
+    costPriceKobo: 10_550_00,
+    stockQuantity: 10,
+    minStockLevel: 12,
+    inStock: true,
+    featured: false,
+    active: true,
+    sortOrder: 7,
   },
   {
     id: "prod_25l",
@@ -108,7 +143,7 @@ export const sampleProducts: ProductAdmin[] = [
     inStock: true,
     featured: true,
     active: true,
-    sortOrder: 6,
+    sortOrder: 8,
   },
   {
     id: "prod_25l_refill",
@@ -125,6 +160,6 @@ export const sampleProducts: ProductAdmin[] = [
     inStock: true,
     featured: false,
     active: true,
-    sortOrder: 7,
+    sortOrder: 9,
   },
 ];
