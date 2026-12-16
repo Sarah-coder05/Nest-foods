@@ -15,6 +15,8 @@ export interface SampleOrder {
   number: string;
   channel: OrderChannel;
   customerName: string;
+  /** Customer phone, used with the order number to track an order. */
+  customerPhone: string;
   customerType: CustomerType;
   lines: CartLine[];
   fulfilment: "delivery" | "pickup";
@@ -32,6 +34,7 @@ export const sampleOrders: SampleOrder[] = [
     number: "NF-1044",
     channel: "online",
     customerName: "Musa B.",
+    customerPhone: "0803 000 0001",
     customerType: "reseller",
     lines: [{ kind: "package", id: "pkg_jerrycan_bulk", quantity: 6 }],
     fulfilment: "pickup",
@@ -46,6 +49,7 @@ export const sampleOrders: SampleOrder[] = [
     number: "NF-1043",
     channel: "online",
     customerName: "Amaka O.",
+    customerPhone: "0803 000 0002",
     customerType: "retail",
     lines: [
       { kind: "product", id: "prod_2l", quantity: 2 },
@@ -63,6 +67,7 @@ export const sampleOrders: SampleOrder[] = [
     number: "NF-1041",
     channel: "shop",
     customerName: "Walk-in",
+    customerPhone: "0803 000 0003",
     customerType: "retail",
     lines: [{ kind: "product", id: "prod_1l", quantity: 3 }],
     fulfilment: "pickup",
@@ -77,13 +82,14 @@ export const sampleOrders: SampleOrder[] = [
     number: "NF-1040",
     channel: "whatsapp",
     customerName: "Chinedu A.",
+    customerPhone: "0803 000 0004",
     customerType: "retail",
     lines: [{ kind: "product", id: "prod_25l", quantity: 1 }],
     fulfilment: "delivery",
     deliveryArea: "Gwarinpa",
     paymentMethod: "bank_transfer",
     paymentNote: "",
-    status: "completed",
+    status: "out_for_delivery",
     staffId: "staff_blessing",
     time: "11:15",
   },
@@ -91,6 +97,7 @@ export const sampleOrders: SampleOrder[] = [
     number: "NF-1039",
     channel: "online",
     customerName: "Halima S.",
+    customerPhone: "0803 000 0005",
     customerType: "retail",
     lines: [{ kind: "package", id: "pkg_2l_dozen", quantity: 1 }],
     fulfilment: "delivery",
@@ -105,6 +112,7 @@ export const sampleOrders: SampleOrder[] = [
     number: "NF-1038",
     channel: "shop",
     customerName: "Walk-in",
+    customerPhone: "0803 000 0006",
     customerType: "retail",
     lines: [{ kind: "product", id: "prod_3l", quantity: 2 }],
     fulfilment: "pickup",

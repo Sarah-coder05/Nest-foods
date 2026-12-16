@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProductIllustration } from "@/components/product/ProductIllustration";
 
@@ -13,11 +14,14 @@ export function ShopCard({
   badge,
   detail,
   price,
+  href,
   tiers,
   inStock,
   action,
 }: {
   name: string;
+  /** Product page, for retail sizes. */
+  href?: string;
   photoUrl: string | null;
   badge: string;
   detail: string;
@@ -55,7 +59,15 @@ export function ShopCard({
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:gap-2.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-          <h3 className="text-base font-semibold sm:text-[17px]">{name}</h3>
+          <h3 className="text-base font-semibold sm:text-[17px]">
+            {href ? (
+              <Link href={href} className="underline-offset-2 hover:underline">
+                {name}
+              </Link>
+            ) : (
+              name
+            )}
+          </h3>
           <span className="rounded-full bg-leaf-pill px-2 py-1 text-xs font-semibold whitespace-nowrap text-leaf">
             {badge}
           </span>

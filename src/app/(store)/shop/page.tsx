@@ -32,6 +32,7 @@ export default async function ShopPage() {
     <ShopCard
       key={p.id}
       name={p.name}
+      href={`/shop/${p.slug}`}
       photoUrl={p.photoUrl}
       badge="Retail"
       detail={containerLabel[p.container]}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ContainerType, Product } from "@/types";
 import { PhotoSlot } from "@/components/ui/PhotoSlot";
 import { formatNaira } from "@/lib/money";
@@ -25,7 +26,12 @@ export function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <h3 className="text-[15px] font-semibold sm:text-[17px]">
-          {product.name}
+          <Link
+            href={`/shop/${product.slug}`}
+            className="underline-offset-2 hover:underline"
+          >
+            {product.name}
+          </Link>
         </h3>
         <span className="text-[13px] text-muted">{label}</span>
       </div>

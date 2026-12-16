@@ -1,4 +1,4 @@
-import type { OrderChannel, PaymentMethod } from "@/types";
+import type { FulfilmentMethod, OrderChannel, OrderStatus, PaymentMethod } from "@/types";
 import type { CartLine, Catalog } from "@/lib/pricing/cart";
 
 export const channelLabel: Record<OrderChannel, string> = {
@@ -34,4 +34,29 @@ export function itemSummary(lines: CartLine[], catalog: Catalog): string {
     })
     .filter(Boolean)
     .join(", ");
+}
+
+/** What the customer sees for each order status. */
+export const statusLabel: Record<OrderStatus, string> = {
+  received: "Received",
+  confirmed: "Confirmed",
+  packed: "Packed",
+  out_for_delivery: "Out for delivery",
+  ready_for_pickup: "Ready for pickup",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+/**
+ * The steps an order goes through, in order. Delivery orders go
+ * "Out for delivery"; pickup orders become "Ready for pickup".
+ */
+export function orderSteps(fulfilment: FulfilmentMethod): OrderStatus[] {
+  return [
+    "received",
+    "confirmed",
+    "packed",
+    fulfilment === "delivery" ? "out_for_delivery" : "ready_for_pickup",
+    "completed",
+  ];
 }
