@@ -47,6 +47,8 @@ await as(A, async()=>{
   await expectError('A cannot delete an order', `delete from public.orders where id=$1`,[oA]);
   const vo=await c.query(`update public.orders set voided_at=now(),voided_by=$2,void_reason='x' where id=$1`,[oA,A]);
   check('A cannot void a sale', vo.rowCount===0);
+  const till=(await c.query('select * from public.staff_sales_today()')).rows;
+  check('A\'s till shows only A (1 sale, ₦6,000 cash)', till.length===1 && till[0].staff_id===A && till[0].sales===1 && Number(till[0].cash_kobo)===600000, JSON.stringify(till.map(r=>[r.sales,r.cash_kobo])));
   const ps=await c.query(`update public.staff set role='super_admin' where id=$1`,[A]);
   check('A cannot promote themself', ps.rowCount===0);
 });
@@ -64,6 +66,8 @@ await as(B, async()=>{
 await as(S, async()=>{
   check('super admin sees all orders', (await c.query('select count(*)::int n from public.orders where id = any($1)',[[oA,oB,oOnline]])).rows[0].n===3);
   check('super admin sees cost prices', (await c.query('select count(*)::int n from public.product_costs where product_id=$1',[p1])).rows[0].n===1);
+  const t=(await c.query('select * from public.staff_sales_today() where staff_id = any($1)',[[S,A,B]])).rows;
+  check('super admin sees every till', t.length===3 && Number(t.find(r=>r.staff_id===B).total_kobo)===900000);
   check('super admin sees all staff', (await c.query('select count(*)::int n from public.staff where id = any($1)',[[S,A,B]])).rows[0].n===3);
   const vo=await c.query(`update public.orders set voided_at=now(),voided_by=$2,void_reason='Customer returned it' where id=$1`,[oB,S]);
   check('super admin can void a sale', vo.rowCount===1);
