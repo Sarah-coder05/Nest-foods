@@ -129,8 +129,12 @@ export async function requestPasswordReset(
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${origin}/admin/auth/confirm`,
     });
+    if (error?.code === "over_email_send_rate_limit") {
+      // The project's hourly email limit, not this person's fault.
+      return { status: "error", message: "Too many reset emails have been sent in the last hour. Try again later, or ask a super admin." };
+    }
     if (error?.status === 429) {
-      return { status: "error", message: "Too many reset emails. Wait an hour, then try again, or ask a super admin." };
+      return { status: "error", message: "A reset link was sent less than a minute ago. Check your email, or wait a minute and try again." };
     }
   }
 
