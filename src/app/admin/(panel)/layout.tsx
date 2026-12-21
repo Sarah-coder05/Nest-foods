@@ -75,6 +75,12 @@ async function SignedInAs() {
           {staff.role === "super_admin" ? "Super admin" : "Sales staff"}
         </span>
       </span>
+      <Link
+        href="/admin/account/password"
+        className="flex min-h-11 items-center px-1 text-white underline hover:text-footer-text"
+      >
+        Password
+      </Link>
       <button
         type="submit"
         className="min-h-11 cursor-pointer rounded-[10px] px-2 text-white underline hover:text-footer-text"

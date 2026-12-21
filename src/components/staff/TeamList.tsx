@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import {
   resetStaffPassword,
   setStaffActive,
+  setStaffEmail,
   setStaffPermission,
   type IssuedPassword as Issued,
 } from "@/lib/actions/staff";
@@ -27,6 +28,7 @@ export function TeamList({ team, myId }: { team: Member[]; myId: string }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [issued, setIssued] = useState<Issued | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [editingEmail, setEditingEmail] = useState<string | null>(null);
 
   function run(id: string, action: () => Promise<{ ok: boolean; message?: string; issued?: Issued }>) {
     setError(null);
@@ -35,6 +37,7 @@ export function TeamList({ team, myId }: { team: Member[]; myId: string }) {
       const res = await action();
       if (!res.ok) setError(res.message ?? "Something went wrong.");
       if (res.ok && res.issued) setIssued(res.issued);
+      if (res.ok) setEditingEmail(null);
       setBusyId(null);
     });
   }
@@ -73,7 +76,54 @@ export function TeamList({ team, myId }: { team: Member[]; myId: string }) {
                       <span className="text-xs text-muted">Has not signed in yet</span>
                     )}
                   </div>
-                  <div className="truncate text-sm text-muted">{m.phoneLabel || m.email}</div>
+                  <div className="truncate text-sm text-muted">{m.phoneLabel}</div>
+                  {editingEmail === m.id ? (
+                    <form
+                      className="mt-1.5 flex flex-wrap gap-2"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const value = String(new FormData(e.currentTarget).get("email") ?? "");
+                        run(m.id, () => setStaffEmail(m.id, value));
+                      }}
+                    >
+                      <input
+                        name="email"
+                        type="email"
+                        inputMode="email"
+                        defaultValue={m.email ?? ""}
+                        placeholder="name@example.com"
+                        aria-label={`Email for ${m.name}`}
+                        autoCapitalize="none"
+                        autoFocus
+                        className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong px-3 text-[15px] focus:border-ink focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className="min-h-11 cursor-pointer rounded-[10px] bg-leaf px-4 text-sm font-semibold text-white disabled:opacity-60"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingEmail(null)}
+                        className="min-h-11 cursor-pointer px-2 text-sm text-muted underline"
+                      >
+                        Cancel
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                      <span className="truncate">{m.email ?? "No email: a super admin resets their password"}</span>
+                      <button
+                        type="button"
+                        onClick={() => setEditingEmail(m.id)}
+                        className="min-h-11 cursor-pointer font-semibold text-palm underline"
+                      >
+                        {m.email ? "Change email" : "Add email"}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {!isMe && (

@@ -10,7 +10,7 @@ export default function ChangePasswordPage() {
   return (
     <AuthCard
       title="Choose your password"
-      intro="Replace your temporary password with one only you know."
+      intro="Choose a new password that only you know."
     >
       <Suspense fallback={<p className="text-center text-sm text-muted">Loading</p>}>
         <SignedInOnly>

@@ -52,6 +52,22 @@ export function AddStaffForm() {
             />
           </div>
           <div className="flex flex-col gap-1.5">
+            <label htmlFor="staff-email" className="text-sm font-semibold">
+              Email <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <input
+              id="staff-email"
+              name="email"
+              type="email"
+              inputMode="email"
+              defaultValue={values?.email}
+              placeholder="So they can reset a forgotten password"
+              autoComplete="off"
+              autoCapitalize="none"
+              className={inputClass}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
             <label htmlFor="staff-role" className="text-sm font-semibold">Role</label>
             <select
               id="staff-role"

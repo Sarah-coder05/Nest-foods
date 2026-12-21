@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { phoneLoginEmail, temporaryPassword } from "@/lib/staff-logins";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
  * Staff management, super admins only. Each action checks the caller first.
  * Changes to the staff table go through the caller's own session, so Row
@@ -24,7 +26,7 @@ export interface IssuedPassword {
 
 export type CreateStaffState =
   | { status: "idle" }
-  | { status: "error"; message: string; values: { name: string; phone: string; role: StaffRole } }
+  | { status: "error"; message: string; values: { name: string; phone: string; email: string; role: StaffRole } }
   | { status: "created"; issued: IssuedPassword };
 
 export async function createStaffMember(
@@ -36,7 +38,8 @@ export async function createStaffMember(
   const name = String(formData.get("name") ?? "").trim().replace(/\s+/g, " ");
   const phoneInput = String(formData.get("phone") ?? "");
   const role: StaffRole = formData.get("role") === "super_admin" ? "super_admin" : "admin";
-  const values = { name, phone: phoneInput, role };
+  const emailInput = String(formData.get("email") ?? "").trim().toLowerCase();
+  const values = { name, phone: phoneInput, email: emailInput, role };
 
   if (name.length < 2) return { status: "error", message: "Enter their full name.", values };
   const phone = toWhatsAppNumber(phoneInput);
@@ -44,20 +47,27 @@ export async function createStaffMember(
     return { status: "error", message: "Enter a Nigerian mobile number, for example 0803 123 4567.", values };
   }
 
+  if (emailInput && !EMAIL.test(emailInput)) {
+    return { status: "error", message: "Check the email address, or leave it empty.", values };
+  }
+  // Their real email if given (so they can reset a forgotten password), otherwise
+  // a generated address. They sign in with their phone number either way.
+  const loginEmail = emailInput || phoneLoginEmail(phone);
+
   const supabase = await createClient();
-  const { data: existing } = await supabase
-    .from("staff")
-    .select("name")
-    .eq("phone", phone)
-    .maybeSingle();
+  const [{ data: samePhone }, { data: sameEmail }] = await Promise.all([
+    supabase.from("staff").select("name").eq("phone", phone).maybeSingle(),
+    supabase.from("staff").select("name").eq("login_email", loginEmail).maybeSingle(),
+  ]);
+  const existing = samePhone ?? sameEmail;
   if (existing) {
-    return { status: "error", message: `${existing.name} already has a login with that number.`, values };
+    return { status: "error", message: `${existing.name} already has a login with that number or email.`, values };
   }
 
   const password = temporaryPassword();
   const admin = createAdminClient();
   const { data: created, error: authError } = await admin.auth.admin.createUser({
-    email: phoneLoginEmail(phone),
+    email: loginEmail,
     password,
     email_confirm: true,
   });
@@ -69,7 +79,7 @@ export async function createStaffMember(
     id: created.user.id,
     name,
     phone,
-    login_email: phoneLoginEmail(phone),
+    login_email: loginEmail,
     role,
     must_change_password: true,
     created_by: me.id,
@@ -140,6 +150,43 @@ export async function setStaffActive(staffId: string, active: boolean): Promise<
   await createAdminClient().auth.admin.updateUserById(staffId, {
     ban_duration: active ? "none" : "876000h",
   });
+
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * Add, change or remove the email on someone's login. With an email they can
+ * reset a forgotten password themselves; they still sign in with their phone.
+ */
+export async function setStaffEmail(staffId: string, emailInput: string): Promise<StaffActionResult> {
+  await requireSuperAdmin();
+  const email = emailInput.trim().toLowerCase();
+  if (email && !EMAIL.test(email)) return { ok: false, message: "Check the email address." };
+
+  const { supabase, target } = await loadTarget(staffId);
+  if (!target) return { ok: false, message: "That staff member was not found." };
+  if (!email && !target.phone) {
+    return { ok: false, message: "This login has no phone number, so it needs an email." };
+  }
+  const loginEmail = email || phoneLoginEmail(target.phone!);
+
+  const { data: taken } = await supabase
+    .from("staff")
+    .select("name")
+    .eq("login_email", loginEmail)
+    .neq("id", staffId)
+    .maybeSingle();
+  if (taken) return { ok: false, message: `${taken.name} already uses that email.` };
+
+  const { error: authError } = await createAdminClient().auth.admin.updateUserById(staffId, {
+    email: loginEmail,
+    email_confirm: true,
+  });
+  if (authError) return { ok: false, message: "The email could not be saved. Try again." };
+
+  const { error } = await supabase.from("staff").update({ login_email: loginEmail }).eq("id", staffId);
+  if (error) return { ok: false, message: "The email could not be saved. Try again." };
 
   refresh();
   return { ok: true };

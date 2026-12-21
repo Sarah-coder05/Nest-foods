@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_ADMIN_PATHS = ["/admin/sign-in"];
+const PUBLIC_ADMIN_PATHS = ["/admin/sign-in", "/admin/forgot-password", "/admin/auth/confirm"];
 
 /**
  * Runs before every /admin request: keeps the Supabase session cookie fresh

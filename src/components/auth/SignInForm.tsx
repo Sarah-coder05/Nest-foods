@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signIn, type FormState } from "@/lib/actions/auth";
 import { FormError, inputClass, submitClass } from "./fields";
@@ -48,9 +49,12 @@ export function SignInForm() {
       <button type="submit" disabled={pending} className={submitClass}>
         {pending ? "Signing in" : "Sign in"}
       </button>
-      <p className="text-center text-sm text-muted">
-        Forgot your password? Ask a super admin to reset it for you.
-      </p>
+      <Link
+        href="/admin/forgot-password"
+        className="flex min-h-11 items-center justify-center text-sm font-semibold text-palm underline"
+      >
+        Forgot your password?
+      </Link>
     </form>
   );
 }
