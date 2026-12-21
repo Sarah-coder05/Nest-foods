@@ -30,7 +30,7 @@ export async function Greeting() {
       <h1 className="font-display text-[28px] leading-tight font-extrabold md:text-[32px]">
         {greeting}
       </h1>
-      <p className="text-[15px] text-muted">{date} · Sample figures for layout only</p>
+      <p className="text-[15px] text-muted">{date}</p>
     </div>
   );
 }
@@ -41,7 +41,7 @@ export function GreetingFallback() {
       <div className="font-display text-[28px] leading-tight font-extrabold md:text-[32px]">
         Hello
       </div>
-      <p className="text-[15px] text-muted">Sample figures for layout only</p>
+      <p className="text-[15px] text-muted">&nbsp;</p>
     </div>
   );
 }

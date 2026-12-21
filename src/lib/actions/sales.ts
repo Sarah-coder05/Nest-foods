@@ -1,17 +1,23 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import type { PaymentMethod } from "@/types";
 import { requireStaff } from "@/lib/auth";
-import { getCatalog, getStockLevels } from "@/lib/data/admin";
-import { isValidQuantity, priceCart, type CartLine } from "@/lib/pricing/cart";
+import { CATALOG_TAG } from "@/lib/data/catalog-tags";
+import { isValidQuantity, type CartLine } from "@/lib/pricing/cart";
+import { createClient } from "@/lib/supabase/server";
+import { toWhatsAppNumber } from "@/lib/whatsapp";
 
 const SHOP_PAYMENTS: PaymentMethod[] = ["cash", "pos_card", "bank_transfer"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface RecordSaleInput {
   lines: CartLine[];
   paymentMethod: PaymentMethod;
   customerName?: string;
   customerPhone?: string;
+  /** Made by the phone once per sale, so a retried request is not saved twice. */
+  clientRef?: string;
 }
 
 export type RecordSaleResult =
@@ -26,12 +32,10 @@ export type RecordSaleResult =
   | { ok: false; error: string };
 
 /**
- * Record a sale made at the shop counter. Everything the phone sends is
- * checked again here: items, quantities, stock and prices are worked out on
- * the server, never trusted from the browser.
- *
- * NOT SAVED YET: there is no database. With Supabase this will insert the
- * order and its stock movements in one transaction.
+ * Record a sale made at the shop counter. The phone sends only what was sold
+ * and how it was paid; the database function record_shop_sale works out the
+ * prices, checks wholesale minimums and stock, and saves the order, payment
+ * and stock movements together (all or nothing).
  */
 export async function recordShopSale(input: RecordSaleInput): Promise<RecordSaleResult> {
   // Signed-in staff only. Sends anyone else to sign in.
@@ -42,44 +46,58 @@ export async function recordShopSale(input: RecordSaleInput): Promise<RecordSale
   }
   const lines = Array.isArray(input?.lines)
     ? input.lines.filter(
-        (l) => (l?.kind === "product" || l?.kind === "package") && typeof l.id === "string" && isValidQuantity(l.quantity),
+        (l) =>
+          (l?.kind === "product" || l?.kind === "package") &&
+          typeof l.id === "string" &&
+          UUID.test(l.id) &&
+          isValidQuantity(l.quantity),
       )
     : [];
   if (lines.length === 0) return { ok: false, error: "Add at least one item." };
 
-  const [catalog, stock] = await Promise.all([getCatalog(), getStockLevels()]);
+  const phoneInput = String(input.customerPhone ?? "").trim();
+  const phone = phoneInput ? toWhatsAppNumber(phoneInput) : "";
+  if (phoneInput && !phone) {
+    return { ok: false, error: "Check the customer's phone number, for example 0803 123 4567." };
+  }
+  const clientRef = input.clientRef && UUID.test(input.clientRef) ? input.clientRef : null;
 
-  // Units of each product this sale takes out of stock (dozens count as 12).
-  const used = new Map<string, number>();
-  for (const line of lines) {
-    if (line.kind === "product") {
-      used.set(line.id, (used.get(line.id) ?? 0) + line.quantity);
-    } else {
-      const pkg = catalog.packages.find((p) => p.id === line.id);
-      if (pkg) used.set(pkg.productId, (used.get(pkg.productId) ?? 0) + line.quantity * pkg.unitsPerPackage);
-    }
-  }
-  for (const [productId, units] of used) {
-    const level = stock.find((s) => s.id === productId);
-    if (!level || units > level.stockQuantity) {
-      return {
-        ok: false,
-        error: `Not enough ${level ? level.name : "stock"} in stock (${level?.stockQuantity ?? 0} left).`,
-      };
-    }
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("record_shop_sale", {
+    p_lines: lines.map((l) => ({ kind: l.kind, id: l.id, quantity: l.quantity })),
+    p_payment_method: input.paymentMethod,
+    p_customer_name: String(input.customerName ?? "").trim().slice(0, 100),
+    p_customer_phone: phone,
+    p_client_ref: clientRef,
+  });
+  if (error) {
+    // Messages raised by the database are written for the sales person.
+    const friendly = error.code === "P0001" || error.code === "42501";
+    return { ok: false, error: friendly ? error.message : "The sale could not be saved. Check your connection and try again." };
   }
 
-  const priced = priceCart(lines, catalog);
-  if (!priced.canCheckout) {
-    return { ok: false, error: priced.lines.find((l) => l.problem)?.problem ?? "Check the items." };
-  }
+  const sale = (data as { order_id: string; order_number: string; total_kobo: number }[])[0];
+  if (!sale) return { ok: false, error: "The sale could not be saved. Try again." };
+
+  // Stock changed: refresh the shop's "in stock" labels and the sale screen.
+  updateTag(CATALOG_TAG);
+
+  // The receipt shows exactly what was saved.
+  const { data: items } = await supabase
+    .from("order_items")
+    .select("name, quantity, line_total_kobo")
+    .eq("order_id", sale.order_id);
 
   return {
     ok: true,
-    orderNumber: `NF-${String(Date.now()).slice(-5)}`,
+    orderNumber: sale.order_number,
     staffName: staff.name,
-    lines: priced.lines.map((l) => ({ name: l.name, quantity: l.quantity, lineTotalKobo: l.lineTotalKobo })),
-    totalKobo: priced.totalKobo,
+    lines: (items ?? []).map((i) => ({
+      name: i.name,
+      quantity: i.quantity,
+      lineTotalKobo: Number(i.line_total_kobo),
+    })),
+    totalKobo: Number(sale.total_kobo),
     paymentMethod: input.paymentMethod,
   };
 }

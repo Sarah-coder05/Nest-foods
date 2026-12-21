@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import type { PaymentMethod } from "@/types";
 import { recordShopSale, type RecordSaleResult } from "@/lib/actions/sales";
@@ -53,6 +54,9 @@ export function SaleRecorder({
   const [customerPhone, setCustomerPhone] = useState("");
   const [result, setResult] = useState<RecordSaleResult | null>(null);
   const [saving, startSaving] = useTransition();
+  // One id per sale: if a slow connection makes the phone send it twice, it is saved once.
+  const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
+  const router = useRouter();
 
   const priced = useMemo(() => priceCart(lines, catalog), [lines, catalog]);
   const qty = (kind: CartLineKind, id: string) =>
@@ -100,6 +104,7 @@ export function SaleRecorder({
         paymentMethod: payment,
         customerName: customerName.trim() || undefined,
         customerPhone: customerPhone.trim() || undefined,
+        clientRef,
       });
       setResult(res);
     });
@@ -113,6 +118,9 @@ export function SaleRecorder({
     setCustomerName("");
     setCustomerPhone("");
     setResult(null);
+    setClientRef(crypto.randomUUID());
+    // Reload stock counts for the next sale.
+    router.refresh();
   }
 
   const header = (

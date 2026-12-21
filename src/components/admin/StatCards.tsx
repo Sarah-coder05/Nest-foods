@@ -27,9 +27,13 @@ export function StatCards({ summary }: { summary: SalesSummary }) {
       <div className="rounded-[16px] bg-leaf p-4 text-white md:p-[18px]">
         <div className="text-sm md:text-[15px]">Profit this month</div>
         <div className="mt-1 font-display text-[22px] font-extrabold md:text-[30px]">
-          {formatNaira(summary.month.profitKobo)}
+          {summary.month.profitKobo === null ? "Not yet" : formatNaira(summary.month.profitKobo)}
         </div>
-        <div className="mt-1 text-sm text-leaf-text">Sales − cost of oil − expenses</div>
+        <div className="mt-1 text-sm text-leaf-text">
+          {summary.month.profitKobo === null
+            ? "Add cost prices to see profit"
+            : "Sales − cost of oil − expenses"}
+        </div>
       </div>
     </div>
   );

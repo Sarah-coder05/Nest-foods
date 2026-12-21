@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SaleRecorder } from "@/components/admin/SaleRecorder";
 import { requireStaff } from "@/lib/auth";
-import { getCatalog, getStockLevels } from "@/lib/data/admin";
+import { getCatalog, getSellableStock } from "@/lib/data/admin";
 
 export const metadata: Metadata = { title: "Record a sale" };
 
@@ -17,12 +17,12 @@ export default function RecordSalePage() {
 
 async function RecordSale() {
   const staff = await requireStaff();
-  const [catalog, stock] = await Promise.all([getCatalog(), getStockLevels()]);
+  const [catalog, stock] = await Promise.all([getCatalog(), getSellableStock()]);
 
   return (
     <SaleRecorder
       catalog={catalog}
-      stock={Object.fromEntries(stock.map((s) => [s.id, s.stockQuantity]))}
+      stock={stock}
       staffName={staff.name}
     />
   );

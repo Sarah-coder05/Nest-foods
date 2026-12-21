@@ -52,6 +52,34 @@ await as(A, async()=>{
   const ps=await c.query(`update public.staff set role='super_admin' where id=$1`,[A]);
   check('A cannot promote themself', ps.rowCount===0);
 });
+
+// ── Recording a shop sale (record_shop_sale) ──
+const pk1=(await c.query(`select id from public.packages where slug='1l-dozen'`)).rows[0].id;
+const sell=(lines,pay='cash',ref=null)=>c.query(`select * from public.record_shop_sale($1::jsonb,$2::public.payment_method,'','',$3::uuid)`,[JSON.stringify(lines),pay,ref]);
+await as(A, async()=>{
+  const r=(await sell([{kind:'product',id:p1,quantity:2}])).rows[0];
+  check('sale: 2 × 1L costs ₦6,000 (price from the database)', Number(r.total_kobo)===600000, r.order_number);
+  const st=(await c.query('select * from public.product_stock() where product_id=$1',[p1])).rows[0];
+  check('sale: stock goes down by 2 (15 → 13)', st.on_hand===13, JSON.stringify(st));
+  check('sale: A sees the new sale in their own till', Number((await c.query('select total_kobo from public.staff_sales_today()')).rows[0].total_kobo)===1200000);
+  const ref='11111111-1111-1111-1111-111111111111';
+  const first=(await sell([{kind:'product',id:p1,quantity:1}],'pos_card',ref)).rows[0];
+  const again=(await sell([{kind:'product',id:p1,quantity:1}],'pos_card',ref)).rows[0];
+  check('sale: the same sale sent twice is saved once', first.order_id===again.order_id && (await c.query('select * from public.product_stock() where product_id=$1',[p1])).rows[0].on_hand===12);
+  await expectError('sale: wholesale minimum is enforced (1 dozen of 1L, min 3)', `select * from public.record_shop_sale($1::jsonb,'cash')`,[JSON.stringify([{kind:'package',id:pk1,quantity:1}])]);
+  await expectError('sale: cannot sell more than is in stock', `select * from public.record_shop_sale($1::jsonb,'cash')`,[JSON.stringify([{kind:'product',id:p1,quantity:500}])]);
+  await expectError('sale: only shop payment methods', `select * from public.record_shop_sale($1::jsonb,'paystack')`,[JSON.stringify([{kind:'product',id:p1,quantity:1}])]);
+  await expectError('sale: made-up item ids are refused', `select * from public.record_shop_sale($1::jsonb,'cash')`,[JSON.stringify([{kind:'product',id:'22222222-2222-2222-2222-222222222222',quantity:1}])]);
+  const before=(await c.query('select * from public.product_stock() where product_id=$1',[jc])).rows[0].on_hand;
+  await sell([{kind:'product',id:own,quantity:1}]);
+  check('sale: 25L into own keg takes a sealed jerrycan', (await c.query('select * from public.product_stock() where product_id=$1',[jc])).rows[0].on_hand===before-1);
+});
+await c.query('savepoint off'); await c.query(`update public.staff set active=false where id=$1`,[B]);
+await as(B, async()=>{
+  await expectError('sale: a switched-off login cannot record sales', `select * from public.record_shop_sale($1::jsonb,'cash')`,[JSON.stringify([{kind:'product',id:p1,quantity:1}])]);
+});
+await c.query('rollback to savepoint off');
+await expectError('sale: the public cannot record sales', `set local role anon; select * from public.record_shop_sale('[]'::jsonb,'cash')`);
 await c.query(`update public.staff set can_record_expenses=true where id=$1`,[A]);
 await as(A, async()=>{
   const cat=(await c.query('select id from public.expense_categories limit 1')).rows[0].id;
