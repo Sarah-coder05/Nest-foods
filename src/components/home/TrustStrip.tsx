@@ -6,7 +6,7 @@ export function TrustStrip({ shopAddress }: { shopAddress: string }) {
     { icon: DropIcon, title: "100% pure, no additives", text: "Straight from the jerrycan" },
     { icon: TruckIcon, title: "Delivery across Abuja", text: "Fee shown by area at checkout" },
     { icon: ShopIcon, title: "Pick up at our shop", text: shopAddress },
-    { icon: CardIcon, title: "Pay your way", text: "Card, transfer or on delivery" },
+    { icon: CardIcon, title: "Easy payment", text: "Bank transfer online; cash, card or transfer in the shop" },
   ];
 
   return (

@@ -49,13 +49,15 @@ export function CartProvider({
   catalog: Catalog;
   children: ReactNode;
 }) {
-  const { lines, discount } = useSyncExternalStore(
+  const { lines } = useSyncExternalStore(
     subscribeToCart,
     getCartSnapshot,
     getServerCartSnapshot,
   );
 
-  const cart = useMemo(() => priceCart(lines, catalog, discount), [lines, catalog, discount]);
+  // Discount codes are off: the owners have none and checkout does not take them.
+  // A code remembered from an earlier visit is ignored so the totals match the order.
+  const cart = useMemo(() => priceCart(lines, catalog, null), [lines, catalog]);
 
   const add = useCallback(
     (kind: CartLineKind, id: string, quantity = 1) =>

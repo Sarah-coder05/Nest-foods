@@ -14,8 +14,8 @@ export default function TrackOrderPage() {
           Track your order
         </h1>
         <p className="text-base text-muted md:text-[17px]">
-          Enter the order number from your SMS or WhatsApp message and the
-          phone number you ordered with.
+          Enter the order number you got when you ordered (it starts with NF)
+          and the phone number you ordered with.
         </p>
       </div>
       <TrackOrderForm />

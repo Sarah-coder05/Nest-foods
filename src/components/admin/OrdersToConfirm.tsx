@@ -1,10 +1,8 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 import type { OrderRow } from "@/lib/data/admin";
 import type { QuoteRequest } from "@/types";
 import { formatNaira } from "@/lib/money";
+import { whatsappLink } from "@/lib/whatsapp";
 
 const customerTypeBadge = { reseller: "Reseller", wholesale: "Wholesale", retail: null } as const;
 
@@ -14,26 +12,9 @@ function formatNeededBy(iso: string) {
   );
 }
 
-/**
- * New online orders and gift quotes. Confirming only changes this screen for
- * now; it is saved once orders live in the database.
- */
-export function OrdersToConfirm({
-  orders,
-  quotes,
-}: {
-  orders: OrderRow[];
-  quotes: QuoteRequest[];
-}) {
-  const [done, setDone] = useState<Set<string>>(new Set());
-  const waiting = orders.length + quotes.length - done.size;
-  const toggle = (n: string) =>
-    setDone((prev) => {
-      const next = new Set(prev);
-      if (next.has(n)) next.delete(n);
-      else next.add(n);
-      return next;
-    });
+/** New online orders waiting for a payment check, and new gift-pack quote requests. */
+export function OrdersToConfirm({ orders, quotes }: { orders: OrderRow[]; quotes: QuoteRequest[] }) {
+  const waiting = orders.length + quotes.length;
 
   return (
     <section className="flex flex-col gap-1 rounded-[18px] border border-line bg-white p-4 md:p-5">
@@ -41,9 +22,7 @@ export function OrdersToConfirm({
         <h2 className="flex items-center gap-2 text-lg font-bold">
           New online orders to confirm
           {waiting > 0 && (
-            <span className="rounded-full bg-palm px-2 py-0.5 text-[13px] font-bold text-white">
-              {waiting}
-            </span>
+            <span className="rounded-full bg-palm px-2 py-0.5 text-[13px] font-bold text-white">{waiting}</span>
           )}
         </h2>
         <Link href="/admin/orders" className="py-2 text-sm font-semibold whitespace-nowrap text-palm underline">
@@ -51,18 +30,17 @@ export function OrdersToConfirm({
         </Link>
       </div>
 
+      {waiting === 0 && <p className="py-2 text-[15px] text-muted">No new orders.</p>}
+
       <ul>
         {orders.map((o) => {
           const badge = customerTypeBadge[o.customerType];
-          const confirmed = done.has(o.number);
           return (
             <li key={o.number} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-3.5">
               <div className="min-w-[200px] flex-1">
                 <div className="flex flex-wrap items-center gap-2 font-semibold">
                   #{o.number} · {o.customerName}
-                  {badge && (
-                    <span className="rounded-full bg-leaf-pill px-2 py-0.5 text-xs text-leaf">{badge}</span>
-                  )}
+                  {badge && <span className="rounded-full bg-leaf-pill px-2 py-0.5 text-xs text-leaf">{badge}</span>}
                 </div>
                 <div className="text-sm text-muted">
                   {o.items} · {o.fulfilment}
@@ -71,50 +49,40 @@ export function OrdersToConfirm({
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-bold">{formatNaira(o.totalKobo)}</span>
-                <button
-                  type="button"
-                  onClick={() => toggle(o.number)}
-                  aria-pressed={confirmed}
-                  className={`min-h-11 cursor-pointer rounded-[10px] px-4 font-semibold ${
-                    confirmed ? "border border-leaf text-leaf" : "bg-leaf text-white hover:brightness-110"
-                  }`}
+                <Link
+                  href={`/admin/orders/${o.number}`}
+                  className="flex min-h-11 items-center rounded-[10px] bg-leaf px-4 font-semibold text-white hover:brightness-110"
                 >
-                  {confirmed ? "Confirmed" : "Confirm"}
-                </button>
+                  Open
+                </Link>
               </div>
             </li>
           );
         })}
 
-        {quotes.map((q) => {
-          const sent = done.has(q.number);
-          return (
-            <li key={q.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-3.5">
-              <div className="min-w-[200px] flex-1">
-                <div className="flex flex-wrap items-center gap-2 font-semibold">
-                  #{q.number} · {q.customerName}
-                  <span className="rounded-full bg-warn-bg px-2 py-0.5 text-xs text-palm-hover">Gift quote</span>
-                </div>
-                <div className="text-sm text-muted">
-                  {q.summary} · {q.occasion}, {formatNeededBy(q.neededBy)}
-                </div>
+        {quotes.map((q) => (
+          <li key={q.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-3.5">
+            <div className="min-w-[200px] flex-1">
+              <div className="flex flex-wrap items-center gap-2 font-semibold">
+                #{q.number} · {q.customerName}
+                <span className="rounded-full bg-warn-bg px-2 py-0.5 text-xs text-palm-hover">Gift quote</span>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="font-bold">Quote</span>
-                <button
-                  type="button"
-                  onClick={() => toggle(q.number)}
-                  aria-pressed={sent}
-                  className="min-h-11 cursor-pointer rounded-[10px] border border-line-strong bg-white px-4 font-semibold hover:border-ink"
-                >
-                  {sent ? "Priced" : "Send price"}
-                </button>
+              <div className="text-sm text-muted">
+                {q.summary} · {q.occasion}
+                {q.neededBy && `, ${formatNeededBy(q.neededBy)}`}
               </div>
-            </li>
-          );
-        })}
+            </div>
+            <a
+              href={whatsappLink(q.customerPhone, `Hello ${q.customerName.split(" ")[0]}, this is Nest Food about your gift pack request ${q.number}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 items-center rounded-[10px] border border-line-strong bg-white px-4 font-semibold hover:border-ink"
+            >
+              Send price
+            </a>
+          </li>
+        ))}
       </ul>
-      <p className="text-xs text-muted">Sample orders. Changes here are not saved yet.</p>
     </section>
   );
 }

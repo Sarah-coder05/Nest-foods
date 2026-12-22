@@ -79,6 +79,30 @@ export function discountAmount(discount: AppliedDiscount | null, subtotal: Kobo)
   return Math.min(Math.max(0, amount), subtotal);
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True for an id in the database's format (a UUID). */
+export function isId(value: unknown): value is string {
+  return typeof value === "string" && UUID.test(value);
+}
+
+/**
+ * Lines sent from a browser, cleaned: only known kinds, real ids and whole
+ * positive quantities. Prices are never taken from the browser.
+ */
+export function cleanLines(input: unknown): CartLine[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .filter(
+      (l): l is CartLine =>
+        !!l &&
+        (l.kind === "product" || l.kind === "package") &&
+        isId(l.id) &&
+        isValidQuantity(l.quantity),
+    )
+    .map((l) => ({ kind: l.kind, id: l.id, quantity: l.quantity }));
+}
+
 /** Only whole, positive quantities count. */
 export function isValidQuantity(quantity: unknown): quantity is number {
   return typeof quantity === "number" && Number.isInteger(quantity) && quantity > 0;

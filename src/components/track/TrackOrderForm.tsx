@@ -80,7 +80,7 @@ export function TrackOrderForm() {
   );
 }
 
-function OrderProgress({ order }: { order: TrackedOrder }) {
+export function OrderProgress({ order }: { order: TrackedOrder }) {
   const cancelled = order.status === "cancelled";
   const steps = orderSteps(order.fulfilment);
   const current = steps.indexOf(order.status);

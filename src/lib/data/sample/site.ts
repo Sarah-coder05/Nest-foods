@@ -9,4 +9,7 @@ export const sampleSiteSettings: SiteSettings = {
   email: "richnestfoods@gmail.com",
   whatsappNumber: "2348134887765",
   whatsappMessage: "Hello Nest Food, I would like to order palm oil.",
+  bankName: "",
+  bankAccountName: "",
+  bankAccountNumber: "",
 };

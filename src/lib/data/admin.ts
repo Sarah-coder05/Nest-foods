@@ -96,7 +96,7 @@ export interface OrderRow {
 const ORDER_FIELDS =
   "number, channel, customer_name, fulfilment, total_kobo, created_at, " +
   "staff:staff_id(name), customer:customer_id(type), delivery_area:delivery_area_id(name), " +
-  "order_items(name, quantity), payments(method)";
+  "order_items(name, quantity), payments(method), transfer_proof_at";
 
 interface OrderRecord {
   number: string;
@@ -110,6 +110,7 @@ interface OrderRecord {
   delivery_area: { name: string } | null;
   order_items: { name: string; quantity: number }[];
   payments: { method: PaymentMethod }[];
+  transfer_proof_at: string | null;
 }
 
 /** "Pure palm oil, 2L" → "2L"; "1L dozen" stays as it is. */
@@ -137,7 +138,7 @@ function toRow(o: OrderRecord): OrderRow {
     items: o.order_items.map((i) => `${i.quantity} × ${shortName(i.name)}`).join(", "),
     fulfilment: o.fulfilment === "pickup" ? "Pickup" : `Delivery, ${o.delivery_area?.name ?? ""}`.trim(),
     payment: methods.length ? methods.map((m) => paymentLabel[m]).join(" + ") : "Not paid",
-    paymentNote: methods.length ? "" : "Not paid yet",
+    paymentNote: methods.length ? "" : o.transfer_proof_at ? "Screenshot sent, check payment" : "Waiting for payment",
     staffName: o.staff?.name ?? null,
     time: lagosTime(o.created_at),
     totalKobo: Number(o.total_kobo),

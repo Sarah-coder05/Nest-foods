@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { checkDiscountCode } from "@/lib/actions/discount";
 import { formatNaira } from "@/lib/money";
 import { AlertIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { useCart } from "./CartProvider";
@@ -12,30 +10,13 @@ import { useCart } from "./CartProvider";
  * (`variant="aside"`); on /cart it is the whole page (`variant="page"`).
  */
 export function CartPanel({ variant }: { variant: "aside" | "page" }) {
-  const { cart, setQuantity, remove, applyDiscount } = useCart();
-  const [code, setCode] = useState("");
-  const [codeError, setCodeError] = useState<string | null>(null);
-  const [checking, startChecking] = useTransition();
+  const { cart, setQuantity, remove } = useCart();
 
   const empty = cart.lines.length === 0;
   const frame =
     variant === "aside"
       ? "hidden lg:flex lg:sticky lg:top-6 rounded-[20px] border border-line p-[22px]"
       : "flex rounded-[20px] border border-line p-4 sm:p-[22px]";
-
-  function onApply(e: React.FormEvent) {
-    e.preventDefault();
-    setCodeError(null);
-    startChecking(async () => {
-      const result = await checkDiscountCode(code);
-      if (result.ok) {
-        applyDiscount(result.discount);
-        setCode("");
-      } else {
-        setCodeError(result.error);
-      }
-    });
-  }
 
   return (
     <section aria-label="Your cart" className={`flex-col gap-4 ${frame}`}>
@@ -119,54 +100,7 @@ export function CartPanel({ variant }: { variant: "aside" | "page" }) {
         </ul>
       )}
 
-      {!empty && (
-        <form onSubmit={onApply} className="flex flex-col gap-1.5">
-          <label htmlFor={`code-${variant}`} className="text-sm font-semibold">
-            Discount code
-          </label>
-          <div className="flex gap-2">
-            <input
-              id={`code-${variant}`}
-              type="text"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="e.g. FESTIVE"
-              autoCapitalize="characters"
-              autoComplete="off"
-              className="min-h-11 min-w-0 flex-1 rounded-[10px] border border-line-strong px-3 text-[15px] uppercase placeholder:normal-case"
-            />
-            <button
-              type="submit"
-              disabled={checking || !code.trim()}
-              className="min-h-11 cursor-pointer rounded-[10px] border border-line-strong bg-white px-4 text-sm font-semibold hover:border-ink disabled:cursor-default disabled:opacity-60"
-            >
-              {checking ? "Checking" : "Apply"}
-            </button>
-          </div>
-          {codeError && (
-            <p role="alert" className="text-sm text-warn">
-              {codeError}
-            </p>
-          )}
-        </form>
-      )}
-
       <div className="flex flex-col gap-2">
-        {cart.discount && (
-          <div className="flex items-center justify-between text-[15px] text-leaf">
-            <span className="flex items-center gap-2">
-              Discount ({cart.discount.code})
-              <button
-                type="button"
-                onClick={() => applyDiscount(null)}
-                className="min-h-11 cursor-pointer px-1 text-sm text-muted underline"
-              >
-                Remove
-              </button>
-            </span>
-            <span>−{formatNaira(cart.discountKobo)}</span>
-          </div>
-        )}
         <div className="flex justify-between text-[17px] font-bold">
           <span>Subtotal</span>
           <span>{formatNaira(cart.totalKobo)}</span>

@@ -9,7 +9,7 @@ const steps = [
   },
   {
     title: "Pay and track",
-    text: "Get your order number by SMS or WhatsApp and follow every step.",
+    text: "Pay by bank transfer, then follow every step with your order number.",
   },
 ];
 

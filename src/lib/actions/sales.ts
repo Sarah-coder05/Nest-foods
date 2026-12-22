@@ -4,12 +4,11 @@ import { updateTag } from "next/cache";
 import type { PaymentMethod } from "@/types";
 import { requireStaff } from "@/lib/auth";
 import { CATALOG_TAG } from "@/lib/data/catalog-tags";
-import { isValidQuantity, type CartLine } from "@/lib/pricing/cart";
+import { cleanLines, isId, type CartLine } from "@/lib/pricing/cart";
 import { createClient } from "@/lib/supabase/server";
 import { toWhatsAppNumber } from "@/lib/whatsapp";
 
 const SHOP_PAYMENTS: PaymentMethod[] = ["cash", "pos_card", "bank_transfer"];
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface RecordSaleInput {
   lines: CartLine[];
@@ -44,15 +43,7 @@ export async function recordShopSale(input: RecordSaleInput): Promise<RecordSale
   if (!SHOP_PAYMENTS.includes(input?.paymentMethod)) {
     return { ok: false, error: "Choose how the customer paid." };
   }
-  const lines = Array.isArray(input?.lines)
-    ? input.lines.filter(
-        (l) =>
-          (l?.kind === "product" || l?.kind === "package") &&
-          typeof l.id === "string" &&
-          UUID.test(l.id) &&
-          isValidQuantity(l.quantity),
-      )
-    : [];
+  const lines = cleanLines(input?.lines);
   if (lines.length === 0) return { ok: false, error: "Add at least one item." };
 
   const phoneInput = String(input.customerPhone ?? "").trim();
@@ -60,11 +51,11 @@ export async function recordShopSale(input: RecordSaleInput): Promise<RecordSale
   if (phoneInput && !phone) {
     return { ok: false, error: "Check the customer's phone number, for example 0803 123 4567." };
   }
-  const clientRef = input.clientRef && UUID.test(input.clientRef) ? input.clientRef : null;
+  const clientRef = isId(input.clientRef) ? input.clientRef : null;
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("record_shop_sale", {
-    p_lines: lines.map((l) => ({ kind: l.kind, id: l.id, quantity: l.quantity })),
+    p_lines: lines,
     p_payment_method: input.paymentMethod,
     p_customer_name: String(input.customerName ?? "").trim().slice(0, 100),
     p_customer_phone: phone,

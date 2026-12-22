@@ -60,3 +60,31 @@ export function orderSteps(fulfilment: FulfilmentMethod): OrderStatus[] {
     "completed",
   ];
 }
+
+/** What staff should do next with an online order, as shown on the Orders screens. */
+export function nextStepLabel(status: OrderStatus, fulfilment: FulfilmentMethod): string {
+  switch (status) {
+    case "packed":
+      return fulfilment === "delivery" ? "Mark as out for delivery" : "Mark as ready for pickup";
+    case "confirmed":
+      return "Mark as packed";
+    case "out_for_delivery":
+      return "Mark as delivered";
+    case "ready_for_pickup":
+      return "Mark as collected";
+    default:
+      return "";
+  }
+}
+
+/** "22 Dec, 14:05" on Abuja time. */
+export function lagosDateTime(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Lagos",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(iso));
+}
